@@ -2,11 +2,11 @@ name: Montar o APK assinado da Aurora 3.1
 on:
   push:
     branches: ["montagem/aurora-31-8858ddb5"]
+    paths: ["montagem/INICIAR"]
 permissions:
   contents: write
 jobs:
   montar:
-    if: github.event.created
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apk/Aurora-3.1.apk
-          git rm montagem/parte{0,1,2,3,4}
+          git rm montagem/parte{0,1,2,3,4} montagem/INICIAR
           git commit -m "Conferir e armazenar o APK 3.1 com a voz original"
           git push origin HEAD:refs/heads/montagem/aurora-31-8858ddb5
