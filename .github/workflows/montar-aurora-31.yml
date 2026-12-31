@@ -1,0 +1,37 @@
+name: Montar o APK assinado da Aurora 3.1
+on:
+  push:
+    branches: ["montagem/aurora-31-8858ddb5"]
+permissions:
+  contents: write
+jobs:
+  montar:
+    if: github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: Reutilizar a voz original sem alterar o aplicativo assinado
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from zipfile import ZipFile
+          patch = b''.join(Path(f'montagem/parte{i}').read_bytes() for i in range(5))
+          if sha256(patch).hexdigest() != 'e2679430db202400eb1abd90e6ceddcde84d5634fe6f587c1442b75716031d0b':
+              raise ValueError("Pacote incompleto")
+          with ZipFile('apk/Aurora-3.0.apk') as old:
+              voice = old.read('assets/voz/voz.onnx')
+          apk = patch[:8031280] + voice + patch[8031280:]
+          if sha256(apk).hexdigest() != '8858ddb5d8ed9164780e0e381d42098da61cd0dbfae3130dbe12322775020594':
+              raise ValueError("APK diferente da versão assinada")
+          Path('apk/Aurora-3.1.apk').write_bytes(apk)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/Aurora-3.1.apk
+          git rm montagem/parte{0,1,2,3,4}
+          git commit -m "Conferir e armazenar o APK 3.1 com a voz original"
+          git push origin HEAD:refs/heads/montagem/aurora-31-8858ddb5
